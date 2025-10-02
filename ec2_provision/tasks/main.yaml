@@ -9,7 +9,7 @@
         cidr_ip: "{{ cidr }}"
   register: sg
 
-- name: Launch EC2 instance with Apache
+- name: Launch EC2 instance with Apache (Ubuntu)
   amazon.aws.ec2_instance:
     name: "aap-demo-instance"
     key_name: "{{ ec2_key_name }}"
@@ -23,10 +23,10 @@
       Purpose: "{{ ec2_tag }}"
     user_data: |
       #!/bin/bash
-      yum update -y
-      yum install -y httpd
-      systemctl enable httpd
-      systemctl start httpd
+      apt update -y
+      apt install -y apache2
+      systemctl enable apache2
+      systemctl start apache2
       echo "<html><head><title>AAP Demo</title></head><body><h1>{{ index_message }}</h1><p>Deployed via single Ansible role inside AAP.</p></body></html>" > /var/www/html/index.html
   register: ec2
 
