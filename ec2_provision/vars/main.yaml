@@ -1,0 +1,10 @@
+aws_region: "us-east-1"
+ec2_instance_type: "t2.micro"
+ec2_image_id: "ami-0abcdef1234567890"
+ec2_key_name: "my-key"
+ec2_tag: "AAP-POC"
+security_group_name: "aap-demo-sg"
+security_group_description: "AAP Demo Security Group"
+allowed_ports: [22, 80]
+cidr: "0.0.0.0/0"
+index_message: "Welcome to Red Hat Ansible Automation Platform POC!"

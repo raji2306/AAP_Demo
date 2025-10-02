@@ -1,0 +1,54 @@
+---
+- name: Create security group
+  amazon.aws.ec2_security_group:
+    name: "{{ security_group_name }}"
+    description: "{{ security_group_description }}"
+    region: "{{ aws_region }}"
+    rules:
+      - proto: tcp
+        ports: "{{ allowed_ports }}"
+        cidr_ip: "{{ cidr }}"
+  register: sg
+
+- name: Launch EC2 instance
+  amazon.aws.ec2_instance:
+    name: "aap-demo-instance"
+    key_name: "{{ ec2_key_name }}"
+    instance_type: "{{ ec2_instance_type }}"
+    image_id: "{{ ec2_image_id }}"
+    region: "{{ aws_region }}"
+    wait: yes
+    security_groups:
+      - "{{ security_group_name }}"
+    tags:
+      Purpose: "{{ ec2_tag }}"
+  register: ec2
+
+- name: Show EC2 instance details
+  debug:
+    var: ec2
+
+- name: Install Apache on EC2
+  ansible.builtin.yum:
+    name: httpd
+    state: present
+  delegate_to: "{{ item.public_ip_address }}"
+  with_items: "{{ ec2.instances }}"
+  become: yes
+
+- name: Start Apache service
+  ansible.builtin.service:
+    name: httpd
+    state: started
+    enabled: true
+  delegate_to: "{{ item.public_ip_address }}"
+  with_items: "{{ ec2.instances }}"
+  become: yes
+
+- name: Deploy sample index.html
+  ansible.builtin.copy:
+    dest: /var/www/html/index.html
+    content: "<html><head><title>AAP Demo</title></head><body><h1>{{ index_message }}</h1><p>Deployed via single Ansible role inside AAP.</p></body></html>"
+  delegate_to: "{{ item.public_ip_address }}"
+  with_items: "{{ ec2.instances }}"
+  become: yes
